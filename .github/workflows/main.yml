@@ -1,4 +1,4 @@
-name: Build EchoEar Music Screen (official v2.6.0) - v4
+name: Build EchoEar Music Screen (official v2.6.0) - v5
 
 on:
   workflow_dispatch:
@@ -549,8 +549,10 @@ jobs:
                       if (mag > peak) peak = mag;
                   }
                   float amp = peak / (kFft / 4.0f);
-                  float db = 20.0f * log10f(amp + 1e-6f) + b * 0.45f;
-                  float v = (db + 65.0f) / 45.0f * 100.0f;
+                  // treble carries much less energy than bass: tilt the response so that higher
+                  // pitch lifts the columns further to the right, one after another
+                  float db = 20.0f * log10f(amp + 1e-6f) + b * 0.8f;
+                  float v = (db + 68.0f) / 48.0f * 100.0f;
                   if (v < 0.0f) v = 0.0f;
                   if (v > 100.0f) v = 100.0f;
                   if (v > smooth[b]) {
@@ -611,7 +613,7 @@ jobs:
 
           namespace {
 
-          constexpr int kSeg = 24;  // LED cells per spectrum column
+          constexpr int kSeg = 15;  // LED cells per spectrum column
           // true  = scrolling spectrum: the newest level enters on the LEFT and travels to the RIGHT
           // false = classic spectrum analyser (each column = one frequency band)
           constexpr bool kScrollMode = false;
@@ -1083,7 +1085,7 @@ jobs:
               /* Subtitle block: anchored in the lower third, grows upward when the text is long (up to ~2/3 of the screen height).
                  The text is replaced by SetChatMessage() for every new sentence. */
               bottom_bar_ = lv_obj_create(screen);
-              lv_obj_set_width(bottom_bar_, LV_HOR_RES * 64 / 100);
+              lv_obj_set_width(bottom_bar_, LV_HOR_RES * 82 / 100);
               lv_obj_set_height(bottom_bar_, LV_SIZE_CONTENT);
               lv_obj_set_style_max_height(bottom_bar_, LV_VER_RES * 66 / 100, 0);
               lv_obj_set_style_radius(bottom_bar_, lvgl_theme->spacing(6), 0);
@@ -1094,11 +1096,11 @@ jobs:
               lv_obj_set_style_border_width(bottom_bar_, 0, 0);
               lv_obj_set_scrollbar_mode(bottom_bar_, LV_SCROLLBAR_MODE_OFF);
               lv_obj_remove_flag(bottom_bar_, LV_OBJ_FLAG_SCROLLABLE);
-              lv_obj_align(bottom_bar_, LV_ALIGN_BOTTOM_MID, 0, -(LV_VER_RES * 14 / 100));
+              lv_obj_align(bottom_bar_, LV_ALIGN_BOTTOM_MID, 0, -(LV_VER_RES * 16 / 100));
 
               chat_message_label_ = lv_label_create(bottom_bar_);
               lv_label_set_text(chat_message_label_, "");
-              lv_obj_set_width(chat_message_label_, LV_HOR_RES * 64 / 100 - lvgl_theme->spacing(8));
+              lv_obj_set_width(chat_message_label_, LV_HOR_RES * 82 / 100 - lvgl_theme->spacing(8));
               lv_label_set_long_mode(chat_message_label_, LV_LABEL_LONG_WRAP);
               lv_obj_set_style_text_align(chat_message_label_, LV_TEXT_ALIGN_CENTER, 0);
               lv_obj_set_style_text_color(chat_message_label_, lv_color_white(), 0);
@@ -1114,7 +1116,7 @@ jobs:
                   "    }\n",
                   "    // Keep the subtitle block anchored in the lower third while its height follows the wrapped text.\n"
                   "    if (bottom_bar_ != nullptr) {\n"
-                  "        lv_obj_align(bottom_bar_, LV_ALIGN_BOTTOM_MID, 0, -(LV_VER_RES * 14 / 100));\n"
+                  "        lv_obj_align(bottom_bar_, LV_ALIGN_BOTTOM_MID, 0, -(LV_VER_RES * 16 / 100));\n"
                   "    }\n")
           ld.write_text(s, encoding="utf-8")
 
